@@ -27,6 +27,17 @@ const BASE_URL: string =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') ||
   'https://dummyjson.com'
 
+// Centralized auth token storage for httpClient (Requirement 13)
+let currentAuthToken: string | null = null
+
+export function setHttpClientAuthToken(token: string | null) {
+  currentAuthToken = token
+}
+
+export function getHttpClientAuthToken(): string | null {
+  return currentAuthToken
+}
+
 function buildUrl(
   endpoint: string,
   params?: Record<string, string | number | boolean | undefined>,
@@ -57,6 +68,11 @@ async function request<T>(
     'Content-Type': 'application/json',
     Accept: 'application/json',
     ...options?.headers,
+  }
+
+  // Automatically attach Authorization header if token exists (Requirement 13)
+  if (currentAuthToken && !headers['Authorization']) {
+    headers['Authorization'] = `Bearer ${currentAuthToken}`
   }
 
   try {
@@ -129,4 +145,7 @@ export const httpClient = {
   delete<T>(endpoint: string, options?: RequestOptions): Promise<T> {
     return request<T>('DELETE', endpoint, undefined, options)
   },
+
+  setAuthToken: setHttpClientAuthToken,
+  getAuthToken: getHttpClientAuthToken,
 }

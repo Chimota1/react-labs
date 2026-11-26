@@ -34,6 +34,7 @@ export type CreateTaskDTO = {
   completed?: boolean
   priority?: TaskPriority
   category?: string
+  createdBy?: string
 }
 
 export type UpdateTaskDTO = {
@@ -44,14 +45,27 @@ export type UpdateTaskDTO = {
   category?: string
 }
 
+/**
+ * Mapping function between ApiTodo DTO and domain model Task.
+ * NOTE (Requirement 6): DummyJSON does not provide `description`, `priority`, `category`,
+ * `createdBy` and `createdAt` fields in its contract.
+ * These fields are client-owned domain metadata, clearly separated from server state.
+ */
 export function toTask(todo: ApiTodo, metadata?: Partial<Task>): Task {
   return {
     id: todo.id,
     title: todo.todo,
-    description: metadata?.description ?? '',
+    description: metadata?.description ?? 'Навчальне завдання з курсу React та REST API',
     completed: todo.completed,
-    priority: metadata?.priority ?? 'medium',
-    category: metadata?.category ?? 'General',
+    priority: metadata?.priority ?? (todo.id % 3 === 0 ? 'high' : todo.id % 2 === 0 ? 'medium' : 'low'),
+    category: metadata?.category ?? (todo.id % 2 === 0 ? 'React' : 'General'),
+    // Client-owned metadata:
+    createdBy: metadata?.createdBy ?? (todo.userId ? `User #${todo.userId}` : 'emilys'),
+    createdAt: metadata?.createdAt ?? new Date(Date.now() - (todo.id * 3600000)).toLocaleDateString('uk-UA', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }),
   }
 }
 
@@ -91,6 +105,12 @@ export const taskRepository = {
       description: data.description?.trim() ?? '',
       priority: data.priority ?? 'medium',
       category: data.category?.trim() ?? 'General',
+      createdBy: data.createdBy ?? 'Поточний користувач',
+      createdAt: new Date().toLocaleDateString('uk-UA', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
     })
   },
 
