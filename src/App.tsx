@@ -1,62 +1,39 @@
-import './App.scss'
-import DeleteConfirmModal from './components/DeleteConfirmModal'
-import Header from './components/Header'
-import TaskDetailModal from './components/TaskDetailModal'
-import TaskFilters from './components/TaskFilters'
-import TaskForm from './components/TaskForm'
-import TaskList from './components/TaskList'
-import TaskStats from './components/TaskStats'
-import TaskToolbar from './components/TaskToolbar'
-import Toast from './components/Toast'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import ProtectedRoute from './components/ProtectedRoute'
+import { AuthProvider } from './context/AuthProvider'
 import { TaskProvider } from './context/TaskProvider'
-import { useTaskContext } from './hooks/useTaskContext'
+import AppLayout from './layouts/AppLayout'
+import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
+import ProfilePage from './pages/ProfilePage'
+import TaskDetailsPage from './pages/TaskDetailsPage'
+import TasksPage from './pages/TasksPage'
 
-function StudyPlannerContent() {
-  const {
-    selectedDetailTaskId,
-    closeDetailModal,
-    deletingTask,
-    isDeleting,
-    confirmDeleteTask,
-    closeDeleteModal,
-  } = useTaskContext()
-
+export function App() {
   return (
-    <main className="task-app">
-      <Header
-        title="Study Planner"
-        subtitle="Інтеграція з REST API (DummyJSON), Repository Pattern та CRUD операції."
-      />
-      <TaskForm />
-      <TaskStats />
-      <TaskFilters />
-      <TaskToolbar />
-      <TaskList />
-      <Toast />
-
-      {/* Task detail modal (GET /todos/:id with AbortController) */}
-      <TaskDetailModal
-        taskId={selectedDetailTaskId}
-        onClose={closeDetailModal}
-      />
-
-      {/* Delete confirmation modal */}
-      <DeleteConfirmModal
-        isOpen={Boolean(deletingTask)}
-        taskTitle={deletingTask?.title ?? ''}
-        isDeleting={isDeleting}
-        onConfirm={confirmDeleteTask}
-        onCancel={closeDeleteModal}
-      />
-    </main>
-  )
-}
-
-function App() {
-  return (
-    <TaskProvider>
-      <StudyPlannerContent />
-    </TaskProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <TaskProvider>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<Navigate to="/tasks" replace />} />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </TaskProvider>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
