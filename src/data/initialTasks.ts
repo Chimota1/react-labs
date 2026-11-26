@@ -8,6 +8,8 @@ export const initialTasks: Task[] = [
     completed: false,
     priority: 'high',
     category: 'React',
+    createdBy: 'system',
+    createdAt: '2026-03-01',
   },
   {
     id: 2,
@@ -16,6 +18,8 @@ export const initialTasks: Task[] = [
     completed: true,
     priority: 'medium',
     category: 'TypeScript',
+    createdBy: 'system',
+    createdAt: '2026-03-02',
   },
   {
     id: 3,
@@ -24,5 +28,7 @@ export const initialTasks: Task[] = [
     completed: false,
     priority: 'high',
     category: 'React',
+    createdBy: 'system',
+    createdAt: '2026-03-03',
   },
 ]

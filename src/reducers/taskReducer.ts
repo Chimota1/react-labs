@@ -17,6 +17,8 @@ export function taskReducer(state: TaskState, action: TaskAction): TaskState {
         completed: false,
         priority: action.payload.priority,
         category: action.payload.category.trim(),
+        createdBy: 'system',
+        createdAt: new Date().toISOString().split('T')[0],
         isPendingDelete: false,
       }
       return {
